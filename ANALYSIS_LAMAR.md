@@ -1,14 +1,16 @@
 # printf AI Code Review: Error Handling and Edge Cases
 
-Repository analyzed: [1xfadwa/holbertonschool-printf](https://github.com/1xfadwa/holbertonschool-printf), commit `c32c8d1`. The source code was not modified.
+Repository analyzed: [iscopel/holbertonschool-printf](https://github.com/iscopel/holbertonschool-printf), my fork of our team repository [1xfadwa/holbertonschool-printf](https://github.com/1xfadwa/holbertonschool-printf). The code analyzed is the team version at commit `c32c8d1`. The source code was not modified.
 
-This `printf` was written by my teammate and me together. We analyze the same code with different focus areas: hers is variadic argument handling (2), mine is error handling and edge cases (5). This report is my own analysis.
+This `printf` was written in a team of two. This review is individual work on my own copy of the project. My focus area is error handling and edge cases (5).
+
+Blog post: [My printf Said "Success" While Printing Nothing](https://medium.com/@lamar0mohammed7/my-printf-said-success-while-printing-nothing-the-ai-reviewer-almost-noticed-fb59f5945daf) (same text in [POST.md](POST.md)).
 
 ## Task 0: Codebase confirmation and global understanding
 
 ### 0.1 Codebase confirmation
 
-I analyzed our team `_printf`. I read every source and header file and did not change any of them. The code is four files, about 186 lines.
+I analyzed our team `_printf`, from my fork. I read every source and header file and did not change any of them. The code is four files, about 186 lines.
 
 ### Overall architecture
 
@@ -71,7 +73,7 @@ The deep analysis covers:
 - **Boundary values:** `NULL` format, `NULL` string, empty strings, `0`, `INT_MIN`, and `'\0'` for `%c`.
 - **`write` failures:** what `_printf` returns when nothing can be printed.
 
-How `va_list` is passed between functions is my teammate's area. I mention it only at a high level.
+How `va_list` is passed between functions is discussed only at a high level.
 
 ## Task 2: AI-assisted code review
 
