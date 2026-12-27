@@ -267,8 +267,8 @@ Finding 5 duplicates Finding 3 and Finding 7 duplicates the `print_string` part 
 ### Where I disagree with Review A
 
 - **Line numbers are wrong.** It cites `_printf.c` lines 388–431 and 319–355, but the file has 70 lines.
-- **Section 2.3 contradicts Finding 6.** It praises "variadic argument handling" as correct, then says the same handling is undefined behavior. The `va_arg` types are right; the way the `va_list` is shared is not.
-- **Finding 3 scenario is wrong in detail.** It says a closed stdout may give a positive count. In my run the count was negative (-6), because each failed `_putchar` adds -1.
+- **Section 2.3 contradicts Finding 6.** It praises "variadic argument handling" as correct, then says the shared `va_list` becomes indeterminate and must not simply be reused. The `va_arg` types are right; the way the `va_list` is shared is not.
+- **Finding 3 scenario is imprecise.** It says a closed stdout may give a positive count. In my run the count was negative (-6), because each failed `_putchar` adds -1. A positive wrong count is still possible if a write fails partway through, or from `print_string`, which ignores `_putchar`'s result. The finding is right in substance.
 - **Finding 13 is not a finding.** It is rated Low under "Portability" while concluding that no problem exists. `div` reaches at most 1,000,000,000, so it cannot overflow.
 - **Finding 14 is a stretch.** Converting 200 to `char` is implementation-defined, but both architectures gave `0xC8`, which is what `%c` is supposed to give.
 - **The summary grades are too kind.** "Architecture: Good" and "Memory management: Good" sit beside a crash on a common platform.
@@ -283,7 +283,7 @@ Finding 5 duplicates Finding 3 and Finding 7 duplicates the `print_string` part 
 
 Review A says the behavior "depends on the platform's `va_list` representation". That is true but stops short.
 
-1. **The rule is not optional.** C11 §7.16 says that when a function receiving a `va_list` calls `va_arg` on it, the caller's `va_list` is indeterminate afterwards and may only be passed to `va_end`. Every format with two or more argument conversions therefore has undefined behavior on every platform. That calls for "Critical", as Review B had it, not "High, portability".
+1. **The rule is not optional, and Review A never calls it undefined behavior.** Its Finding 6 describes the rule correctly ("indeterminate", "portability and language-semantics concern") but does not name it as undefined behavior. C11 §7.16 says that when a function receiving a `va_list` calls `va_arg` on it, the caller's `va_list` is indeterminate afterwards and may only be passed to `va_end`. Every format with two or more argument conversions therefore has undefined behavior on every platform. That calls for "Critical", as Review B had it, not "High, portability".
 2. **The x86-64 result is an accident.** There `va_list` is an array of one structure, so passing it decays to a pointer and the callee advances the caller's state. On i386 it is a plain pointer copied by value. My i386 run shows both symptoms: `1 1 1` instead of `1 2 3`, and a crash when the second read is taken as a string.
 3. **The usual tools stay silent.** The project flags gave no warnings and AddressSanitizer with UBSan reported nothing on x86-64.
 4. **No evidence was offered.** Review A states a risk but gives no failing input and no platform. Review B named i386 and AArch64 and a concrete failing call, and my test confirms the i386 part. I cannot confirm the AArch64 part.
