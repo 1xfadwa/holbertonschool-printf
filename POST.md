@@ -103,15 +103,16 @@ Answer from the code below alone, without running any tools.
 
 ## 4. Summary of the AI feedback
 
-Both reviews agreed on the big points:
+Both reviews raised these problems:
 
-- Passing `va_list` by value and reusing it is undefined behavior.
+- Passing `va_list` by value and then reusing it. They did not describe it the same way, though. The Claude review called it undefined behavior and rated it Critical. The ChatGPT review said the caller's `va_list` becomes "indeterminate" and called it a "portability and language-semantics concern" rated High, but it never used the words "undefined behavior" for it.
 - Errors from `write` aren't handled properly, so the returned count can be wrong.
 - Output is one system call per character.
 - A trailing `%` returns -1 after some output was already printed.
-- `INT_MIN`, `NULL` strings and a `NULL` format are handled correctly, and there's no dynamic memory.
 
-The ChatGPT review listed 19 findings, and a lot of them were generic: a thin README, no tests, a linear table search. The Claude review listed 9 and stayed closer to the real problems.
+Both also said that the `INT_MIN` handling, the `NULL` string handling and the `NULL` format check are correct. Only the ChatGPT review commented that the code uses no dynamic memory.
+
+The ChatGPT review numbered 19 findings, but 6 of them were positive notes or correct behavior, and several of the others were generic: a thin README, no tests, a linear table search. The Claude review listed 9 findings, all of them issues. It was shorter, and it was the only one that flagged the `%ld` argument problem I describe below.
 
 ## 5. Critical evaluation
 
@@ -126,15 +127,15 @@ I reproduced these results on my own machine (Ubuntu 22.04, gcc 11).
 
 What this showed me: the C standard (C11 §7.16) says that once another function calls `va_arg` on a `va_list`, the caller's copy is indeterminate. So any format with two or more argument conversions is undefined behavior everywhere. On x86-64 it works because of how `va_list` is defined there, not because the code is right.
 
-That's where I disagree with the ChatGPT review. It called this a High portability concern, but in another section it praised the variadic handling as correct. Those two don't fit together. The `va_arg` types are right, but the way the `va_list` is shared isn't. I think Critical is the fair rating, which is what the Claude review gave it.
+That's where I disagree with the ChatGPT review. It described the same rule correctly, but it stopped short of calling it undefined behavior and rated it a High portability concern. In another section it also praised the variadic handling as correct. Those two don't fit together. The `va_arg` types are right, but the way the `va_list` is shared isn't. I think Critical is the fair rating, which is what the Claude review gave it.
 
 Other things I found wrong or weak in it:
 
 - The line numbers don't exist. It cites `_printf.c` lines like 388 to 431, but the file has 70 lines. My prompt asked for line numbers "if available", so I think it filled them in anyway.
-- For a closed stdout it said the count might be positive. In my test it was -6, because each failed `_putchar` adds -1.
+- For a closed stdout it said the count might be positive. In my test it was -6, because each failed `_putchar` adds -1. A positive wrong count is still possible if a write fails partway through, or from `print_string`, which ignores the result of `_putchar`. So its finding is right in substance, and only the scenario was imprecise.
 - One finding said the divisor loop is fine and still rated it Low. That's not really a finding.
 
-There was also a bug both reviews missed or underplayed. `%ld` isn't supported and consumes no argument, so a following `%s` reads the `long` as a pointer. With `"%ld %s"`, `5L`, `"x"` I got a segmentation fault on both x86-64 and 32-bit. Only the Claude review flagged it.
+There was also a bug the ChatGPT review missed. `%ld` isn't supported and consumes no argument, so a following `%s` reads the `long` as a pointer. With `"%ld %s"`, `5L`, `"x"` I got a segmentation fault on both x86-64 and 32-bit. Only the Claude review flagged it.
 
 What I couldn't check: I didn't test AArch64, so I can't confirm the Claude review's claim about it. I also can't say how common the 32-bit failure would be, since most machines people test on are x86-64.
 
