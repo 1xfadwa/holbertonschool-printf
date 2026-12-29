@@ -18,10 +18,12 @@ formatted output to stdout and returns the number of characters printed.
 - `_putchar.c`: writes one character
 
 ## Compilation
+The repository has no `main` function, so write your own test file (for
+example `/tmp/main.c`) and compile it together with the source files:
 ```bash
-gcc -Wall -Werror -Wextra -pedantic -std=gnu89 -Wno-format *.c
+gcc -Wall -Werror -Wextra -pedantic -std=gnu89 -I. *.c /tmp/main.c -o /tmp/printf_test
+/tmp/printf_test
 ```
-The repository has no `main` function, so add your own test file first.
 
 ## Usage and example
 ```c
