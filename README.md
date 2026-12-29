@@ -35,6 +35,15 @@ int main(void)
 ```
 Output: `Score is 100%`
 
+| Call | Output | Return value |
+|------|--------|--------------|
+| `_printf("%c\n", 'A')` | `A` | 2 |
+| `_printf("%d and %i\n", 42, -7)` | `42 and -7` | 10 |
+| `_printf("%s\n", (char *)NULL)` | `(null)` | 7 |
+| `_printf("%q")` | `%q` | 2 |
+| `_printf("abc%")` | `abc` | -1 |
+| `_printf(NULL)` | nothing | -1 |
+
 ## Requirements and constraints
 - Uses `write`, `va_start`, `va_arg` and `va_end`
 - No flags, field width, precision or length modifiers
@@ -47,9 +56,13 @@ Output: `Score is 100%`
   break the arguments after it
 
 ## Testing notes
-Compare the output and return value of `_printf` with `printf`, including
-NULL strings, `0`, negative numbers, `INT_MIN` and a format ending in `%`.
+Compare the output and return value of `_printf` with `printf`. Useful edge
+cases: NULL format and string, a trailing `%`, unknown specifiers, `0`,
+`INT_MIN`, and a closed stdout (`./a.out >&-`). Keep test files outside the
+repository.
 
-## Authors and contributions
-- 1xfadwa: `_printf` implementation, code analysis, blog post, AI review
-- iscopel (Lamar): error handling analysis
+## Team collaboration
+- Fadwa (1xfadwa): wrote the `_printf` implementation (commit 85c3d27),
+  the code analysis, the blog post and the AI review
+- Lamar (iscopel): wrote the error handling analysis (`ANALYSIS_LAMAR.md`).
+  Parts of this README are adapted from her README.
