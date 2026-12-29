@@ -6,7 +6,7 @@ For the Holberton School printf project I wrote my own `_printf` in C. It's smal
 
 My teammate Lamar and I each wrote a _printf in C. We chose my version as the team version. Then each of us did a separate AI-assisted code review: I focused on variadic argument handling, and Lamar focused on error handling and edge cases.
 
-For this exercise I gave the whole codebase to AI reviewers and asked for a review only. No rewriting, no fixes. Then I tried to check what they said instead of just believing it. I didn't change the code at any point..
+For this exercise I gave the whole codebase to AI reviewers and asked for a review only. No rewriting, no fixes. Then I tried to check what they said instead of just believing it. I didn't change the code at any point.
 
 ## 2. Focus area
 
@@ -105,15 +105,16 @@ Answer from the code below alone, without running any tools.
 
 ## 4. Summary of the AI feedback
 
-Both reviews agreed on the big points:
+Both reviews raised these problems:
 
-Passing va_list by value and reusing it is a problem. The Claude review called it undefined behavior, while the ChatGPT review called it a portability and language-semantics concern.
-Errors from write aren't handled properly, so the returned count can be wrong.
-Output is one system call per character.
-A trailing % returns -1 after some output was already printed.
-INT_MIN, NULL strings and a NULL format are handled correctly, and there's no dynamic memory.
+- Passing `va_list` by value and then reusing it. They did not describe it the same way, though. The Claude review called it undefined behavior and rated it Critical. The ChatGPT review said the caller's `va_list` becomes "indeterminate" and called it a "portability and language-semantics concern" rated High, but it never used the words "undefined behavior" for it.
+- Errors from `write` aren't handled properly, so the returned count can be wrong.
+- Output is one system call per character.
+- A trailing `%` returns -1 after some output was already printed.
 
-The ChatGPT review listed 19 findings, and a lot of them were generic: a thin README, no tests, a linear table search. The Claude review listed 9 and stayed closer to the real problems.
+Both also said that the `INT_MIN` handling, the `NULL` string handling and the `NULL` format check are correct. Only the ChatGPT review commented that the code uses no dynamic memory.
+
+The ChatGPT review numbered 19 findings, but 6 of them were positive notes or correct behavior, and several of the others were generic: a thin README, no tests, a linear table search. The Claude review listed 9 findings, all of them issues. It was shorter, and it was the only one that flagged the `%ld` argument problem I describe below.
 
 ## 5. Critical evaluation
 
